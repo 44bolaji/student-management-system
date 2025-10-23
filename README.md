@@ -1,90 +1,77 @@
 # Student Management System (Flask + SQLite)
 
-A portfolio-ready backend showcasing database design, SQL querying, and CRUD for a Student Management System.
+Author: Samuel Owolabi
+
+## Overview
+I built this backend project to practice and demonstrate my skills in database management and REST API development.
+It manages students, instructors, courses, and enrollments while automatically computing GPAs based on grades and course credits.
+
+The project is designed to show my ability to work with relational databases, create well-structured APIs, and use modern Python tools like Flask and SQLAlchemy.
 
 ## Features
-- Normalized schema: Students, Instructors, Courses, Enrollments
-- CRUD endpoints for core entities
-- GPA calculation per student
-- Seed script with sample data
-- Ready to switch from SQLite to PostgreSQL
+- CRUD for Students, Instructors, Courses, Enrollments
+- GPA calculation per student (credit-weighted)
+- Search/filter students
+- Sample seed data for easy testing
+- Lightweight, easy to extend
 
-## Quickstart
+## Tech Stack
+Language: Python
+Framework: Flask
+Database: SQLite (can be switched to PostgreSQL)
+ORM: SQLAlchemy
+Environment Management: python-dotenv
+Version Control: Git and GitHub
 
+## Database Design
+Entities:
+Student: Basic student data and year of study.
+Instructor: Instructor name, email, and department.
+Course: Course details, credit hours, and instructor.
+Enrollment: Links students and courses while storing term, year, and grades.
+
+Schema Relationships:
+One instructor → Many courses
+One student → Many enrollments
+One course → Many enrollments
+
+## Future Improvements
+Add authentication and role-based access (Admin, Instructor, Student)
+Create a small frontend using React or Streamlit
+Move the database to PostgreSQL for production use
+Add reporting and export features (PDF/CSV)
+
+##  Notes
+This project represents how I approach backend development in a practical, organized way.
+I focused on writing clean and well-structured code that is easy to test, understand, and extend.
+Every part of the system — from the database models to the API routes — follows a logical flow, making it easier to maintain or scale in the future.
+It also shows how I think about data relationships in real-world systems.
+For example, the way students, courses, and enrollments are connected demonstrates a solid understanding of how databases store and link information. 
+Finally, I made sure the API includes clear documentation and simple endpoints so anyone can run and test it easily.
+This reflects my ability to build software that’s not only functional but also readable, reusable, and professional — the same mindset I would bring to a real development or data engineering role.
+
+## Run Locally
 ```bash
-# 1) Create a virtual env (optional but recommended)
+# Windows PowerShell
 python -m venv .venv
-# Windows:
-#   .venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-# 2) Install requirements
+.venv\Scripts\activate
 pip install -r requirements.txt
-
-# 3) Set environment vars (or copy .env.example to .env)
-cp .env.example .env
-
-# 4) Run the dev server
+copy .env.example .env
 python app.py
-# Flask will listen on http://127.0.0.1:5000
-
-# 5) Seed sample data (in another terminal or after first run)
+# optional: load sample data
 python seed_data.py
-```
 
-## Entity-Relationship (ER) Overview
+App starts at: http://127.0.0.1:5000
 
-- Student( id, first_name, last_name, email, year )
-- Instructor( id, first_name, last_name, email, department )
-- Course( id, code, title, credits, instructor_id -> Instructor.id )
-- Enrollment( id, student_id -> Student.id, course_id -> Course.id, term, year, grade_letter, grade_points )
+##Endpoints (examples)
+GET /students
+POST /students
+GET /students/{id}
+PUT /students/{id}
+DELETE /students/{id}
+GET /students/{id}/gpa
+GET /students/count
+GET /about
 
-`Enrollment` is the association (many-to-many) between Students and Courses with grade info.
 
-## Endpoints (Selected)
-
-- `POST /students` — create student
-- `GET /students` — list students (with optional search query param `q`)
-- `GET /students/<id>` — fetch student by id
-- `PUT /students/<id>` — update student
-- `DELETE /students/<id>` — delete student
-- `GET /students/<id>/gpa` — compute GPA
-
-- `POST /instructors`, `GET /instructors`, `GET/PUT/DELETE /instructors/<id>`
-- `POST /courses`, `GET /courses`, `GET/PUT/DELETE /courses/<id>`
-- `POST /enrollments` — enroll a student in a course with grade
-- `GET /enrollments?student_id=...&term=...&year=...` — list enrollments
-
-### GPA Definition
-GPA is the weighted average of `grade_points` by `credits` across a student's enrollments:  
-`sum(grade_points * course.credits) / sum(course.credits)`
-
-## Switching to PostgreSQL
-- Set `SQLALCHEMY_DATABASE_URI` to something like:
-  `postgresql+psycopg2://<user>:<password>@localhost:5432/sms`
-- Install `psycopg2-binary` and run migrations manually (or add Alembic).
-
-## Sample cURL
-```bash
-# Create a student
-curl -X POST http://127.0.0.1:5000/students -H "Content-Type: application/json" -d '{"first_name":"Ada","last_name":"Lovelace","email":"ada@uni.edu","year":3}'
-
-# List students
-curl http://127.0.0.1:5000/students
-
-# Create a course and instructor
-curl -X POST http://127.0.0.1:5000/instructors -H "Content-Type: application/json" -d '{"first_name":"Grace","last_name":"Hopper","email":"grace@uni.edu","department":"CS"}'
-curl -X POST http://127.0.0.1:5000/courses -H "Content-Type: application/json" -d '{"code":"CS101","title":"Intro to CS","credits":3,"instructor_id":1}'
-
-# Enroll with grade
-curl -X POST http://127.0.0.1:5000/enrollments -H "Content-Type: application/json" -d '{"student_id":1,"course_id":1,"term":"Fall","year":2025,"grade_letter":"A","grade_points":4.0}'
-
-# Compute GPA
-curl http://127.0.0.1:5000/students/1/gpa
-```
-
-## Notes
-- This is intentionally minimal and easy to extend with auth, pagination, and RBAC.
-- Add indexes for commonly filtered columns (e.g., `email`, `code`, `(student_id, course_id)`).
 
